@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta
+    name="description"
+    content="Aplicación escolar para organizar libros, socios y préstamos."
+  >
+  <title>Biblioteca escolar | Préstamos</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="encabezado__contenido">
+      <img
+        class="encabezado__icono"
+        alt="Ilustración decorativa de libros apilados"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='9' y='12' width='16' height='42' rx='3' fill='%23f2b84b'/%3E%3Crect x='27' y='7' width='15' height='47' rx='3' fill='%23fff'/%3E%3Crect x='44' y='16' width='12' height='38' rx='3' fill='%23a8d5c4'/%3E%3Cpath d='M13 20h8M31 16h7M47 24h6' stroke='%23154c3f' stroke-width='3'/%3E%3C/svg%3E"
+      >
+      <div>
+        <h1>Biblioteca escolar</h1>
+        <p>Un espacio para organizar libros, socios y préstamos.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="panel" aria-labelledby="titulo-libros">
+      <div class="panel__encabezado">
+        <div>
+          <h2 id="titulo-libros">Libros</h2>
+          <p>Buscá por título o autor, o filtrá por disponibilidad.</p>
+        </div>
+        <p class="resumen" id="resumen-libros" aria-live="polite"></p>
+      </div>
+
+      <form id="form-filtros" class="filtros">
+        <div>
+          <label for="buscar-libro">Buscar título o autor</label>
+          <input
+            id="buscar-libro"
+            type="search"
+            placeholder="Ej.: El principito"
+          >
+        </div>
+        <div>
+          <label for="filtro-estado">Estado</label>
+          <select id="filtro-estado">
+            <option value="todos">Todos los libros</option>
+            <option value="disponible">Disponibles</option>
+            <option value="prestado">Prestados</option>
+          </select>
+        </div>
+      </form>
+
+      <ul id="lista-libros" class="lista-libros" aria-live="polite"></ul>
+    </section>
+
+    <div class="columna-lateral">
+      <section class="panel" aria-labelledby="titulo-cargar-libro">
+        <h2 id="titulo-cargar-libro">Cargar un libro</h2>
+        <form id="form-libro">
+          <label for="libro-titulo">Título</label>
+          <input
+            id="libro-titulo"
+            name="titulo"
+            maxlength="100"
+            required
+          >
+
+          <label for="libro-autor">Autor</label>
+          <input
+            id="libro-autor"
+            name="autor"
+            maxlength="80"
+            required
+          >
+
+          <button class="boton boton--principal" type="submit">
+            Agregar libro
+          </button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="titulo-cargar-socio">
+        <h2 id="titulo-cargar-socio">Registrar un socio</h2>
+        <form id="form-socio">
+          <label for="socio-nombre">Nombre y apellido</label>
+          <input
+            id="socio-nombre"
+            name="nombre"
+            maxlength="80"
+            autocomplete="name"
+            required
+          >
+
+          <label for="socio-curso">Curso</label>
+          <input
+            id="socio-curso"
+            name="curso"
+            maxlength="30"
+            placeholder="Ej.: 4.º B"
+            required
+          >
+
+          <button class="boton boton--principal" type="submit">
+            Agregar socio
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="titulo-socios">
+      <div class="panel__encabezado">
+        <div>
+          <h2 id="titulo-socios">Socios</h2>
+          <p>Un socio puede tener hasta 3 libros prestados a la vez.</p>
+        </div>
+        <p class="resumen" id="resumen-socios"></p>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Socio</th>
+              <th scope="col">Curso</th>
+              <th scope="col">Préstamos activos</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-socios"></tbody>
+        </table>
+      </div>
+
+      <p id="sin-socios" class="mensaje-vacio" hidden>
+        Todavía no hay socios registrados.
+      </p>
+    </section>
+
+    <section
+      class="panel panel--historial"
+      aria-labelledby="titulo-prestamos"
+    >
+      <h2 id="titulo-prestamos">Préstamos activos</h2>
+      <ul id="lista-prestamos" class="lista-prestamos" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Proyecto escolar · Gestor de préstamos de biblioteca</p>
+  </footer>
+
+  <dialog id="dialogo-edicion" aria-labelledby="dialogo-titulo">
+    <form id="form-edicion">
+      <h2 id="dialogo-titulo">Editar registro</h2>
+      <input id="edicion-id" type="hidden">
+      <input id="edicion-tipo" type="hidden">
+
+      <div id="campos-libro">
+        <label for="edicion-titulo">Título</label>
+        <input id="edicion-titulo" maxlength="100">
+
+        <label for="edicion-autor">Autor</label>
+        <input id="edicion-autor" maxlength="80">
+      </div>
+
+      <div id="campos-socio" hidden>
+        <label for="edicion-nombre">Nombre y apellido</label>
+        <input id="edicion-nombre" maxlength="80">
+
+        <label for="edicion-curso">Curso</label>
+        <input id="edicion-curso" maxlength="30">
+      </div>
+
+      <div class="acciones-dialogo">
+        <button class="boton" type="button" id="cancelar-edicion">
+          Cancelar
+        </button>
+        <button class="boton boton--principal" type="submit">
+          Guardar cambios
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>
